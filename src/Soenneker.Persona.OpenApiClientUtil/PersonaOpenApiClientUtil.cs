@@ -18,9 +18,10 @@ public sealed class PersonaOpenApiClientUtil : IPersonaOpenApiClientUtil
 
     public PersonaOpenApiClientUtil(IPersonaOpenApiHttpClient httpClientUtil)
     {
-        _client = new AsyncSingleton<PersonaOpenApiClient>(async token =>
+        _client = new AsyncSingleton<PersonaOpenApiClient>(httpClientUtil, static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var clientProvider = (IPersonaOpenApiHttpClient)state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
             var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient);
 

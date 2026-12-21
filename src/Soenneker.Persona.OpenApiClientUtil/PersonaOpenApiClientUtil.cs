@@ -14,6 +14,7 @@ namespace Soenneker.Persona.OpenApiClientUtil;
 /// <inheritdoc cref="IPersonaOpenApiClientUtil" />
 public sealed class PersonaOpenApiClientUtil : IPersonaOpenApiClientUtil
 {
+    private static readonly AnonymousAuthenticationProvider _authenticationProvider = new();
     private readonly AsyncSingleton<PersonaOpenApiClient> _client;
 
     public PersonaOpenApiClientUtil(IPersonaOpenApiHttpClient httpClientUtil)
@@ -23,7 +24,7 @@ public sealed class PersonaOpenApiClientUtil : IPersonaOpenApiClientUtil
             var clientProvider = (IPersonaOpenApiHttpClient)state;
             HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient);
+            var requestAdapter = new HttpClientRequestAdapter(_authenticationProvider, httpClient: httpClient);
 
             return new PersonaOpenApiClient(requestAdapter);
         });
